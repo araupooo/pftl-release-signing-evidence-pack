@@ -1,0 +1,4 @@
+# https://github.com/araupooo/postfiat-release-signing-pqc-assessment
+# https://github.com/araupooo/pftl-hybrid-release-signing-evidence-pack
+aef7ab057c076dd745e26120f71bc7e598aa2324	HEAD
+2a141f4e397ffdabcce15ebbd2557fccc3ace0f7	HEAD
