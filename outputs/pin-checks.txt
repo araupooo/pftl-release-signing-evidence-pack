@@ -1,0 +1,793 @@
+== pinned checkout ==
+/home/hatch/workspace/scratch/pftl1v2-release-signing/docs/release-process.md
+checkout present
+== file sizes (wc -l) ==
+   257 /home/hatch/workspace/scratch/pftl1v2-release-signing/docs/release-process.md
+   151 /home/hatch/workspace/scratch/pftl1v2-release-signing/.github/workflows/release-build.yml
+  4767 /home/hatch/workspace/scratch/pftl1v2-release-signing/crates/node/src/release_upgrade.rs
+   186 /home/hatch/workspace/scratch/pftl1v2-release-signing/scripts/verify-release
+   542 /home/hatch/workspace/scratch/pftl1v2-release-signing/docs/specs/validator-rpc-profiles-v1.md
+   771 /home/hatch/workspace/scratch/pftl1v2-release-signing/crates/crypto_provider/src/signature.rs
+   631 /home/hatch/workspace/scratch/pftl1v2-release-signing/crates/crypto_provider/src/lib.rs
+    68 /home/hatch/workspace/scratch/pftl1v2-release-signing/crates/crypto_provider/examples/ml_dsa_budget.rs
+  7373 total
+== git blob SHAs (computed from file bytes, no git command) ==
+9415cb127722d812cc0c03670944d2b362bcca5b  docs/release-process.md (15189 bytes)
+8910b9c5533211a6dc8f7ea82bff9d0a043e278e  .github/workflows/release-build.yml (6875 bytes)
+7887c7cb09e5b679a56cb74bd273b37deb8ca1bd  crates/node/src/release_upgrade.rs (194818 bytes)
+38645063249f8fed9b1e63df1d3a7057296a643e  scripts/verify-release (8746 bytes)
+a2056dc4fe73418c0294005c8c577008d9a9696f  docs/specs/validator-rpc-profiles-v1.md (45473 bytes)
+3c0724b16b2a3381e58f30a28c9a9d55625c9655  crates/crypto_provider/src/signature.rs (27786 bytes)
+817150a165d09324677f28ffe2b903a9ecee50ac  crates/crypto_provider/src/lib.rs (22111 bytes)
+46151048ca9a9add982aa434a38053f9fcec888b  crates/crypto_provider/Cargo.toml (1006 bytes)
+99222266d74bb4646fdc6278beb8758c8507c8b7  crates/crypto_provider/examples/ml_dsa_budget.rs (2550 bytes)
+00a9657d857051746dbeee4f9c1ee5fb90f1ffcd  docs/specs/mldsa-ntt-precompile-spec.md (21676 bytes)
+== docs/release-process.md anchors ==
+10:    not `postfiat-node upgrade`. The release notes qualify that command on
+50:(`postfiat.release_manifest.v3`) that two of three release signers have signed.
+51:`postfiat-node upgrade` and the pre-start check of the packaged units accept
+205:After that, an operator runs `postfiat-node upgrade --check` and `postfiat-node
+56:independent builder, security custodian. Post Fiat is one developer today, and
+59:altered; they do not show that two people checked it. Release notes say so.
+67:postfiat-node release-key-create --signer-id release-lead-1 --role release_lead --out-file release-lead-1.key.json
+44:circuits, contracts, and protocol review plus HSM/remote-signer custody and a
+162:   `--release-sequence` is one more than the last release of the chain; the
+166:   postfiat-node release-manifest-create --keyset-file release-keyset.json \
+186:   postfiat-node release-manifest-sign --manifest-file release-manifest.json --key-file release-lead-1.key.json
+194:   postfiat-node release-manifest-verify --manifest-file release-manifest.json --keyset-file release-keyset.json \
+206:upgrade`: the installed binary checks the next one. A manifest with a lower `release_sequence` than the installed release
+207:is refused.
+211:upgrade --rotate-keyset`. A manifest signed under the new keyset is refused
+210:(`release-keyset-rotation-sign`), and operators apply it with `postfiat-node
+211:upgrade --rotate-keyset`. A manifest signed under the new keyset is refused
+214:`python/tests/test_release_flow.py` runs these commands end to end.
+4:    [v0.5.0-devnet2](https://github.com/postfiatorg/postfiatl1v2/releases/tag/v0.5.0-devnet2)
+6:    `9f04bf2a22c7b0e74ce927d20c91e9d18def6c16`, release sequence 3.
+220:- `postfiatorg/postfiatl1v2` `main` has no branch protection. A pull request
+221:  can be merged by its author without review. With one developer there is no
+130:   replay, so a release that weakens `verify-blocks` or its devnet-2
+133:   replayed. The replay is the node's own `verify-blocks`, not the history
+134:   checkpoint builder, which is a separate replay and fails at block 12
+== .github/workflows/release-build.yml anchors ==
+8:# signers. It signs nothing and publishes nothing. The release lead builds the
+10:# offline (docs/release-process.md).
+== crates/node/src/release_upgrade.rs anchors ==
+23:pub const RELEASE_KEYSET_SCHEMA: &str = "postfiat.release_keyset.v1";
+47:pub const RELEASE_KEYSET_ROTATION_SCHEMA: &str = "postfiat.release_keyset_rotation.v1";
+761:    if rotation.schema != RELEASE_KEYSET_ROTATION_SCHEMA {
+1054:    if keyset.schema != RELEASE_KEYSET_SCHEMA {
+75:    b"\"private_key_hex\"",
+85:pub const UPGRADE_EXIT_SECURITY_REFUSAL: i32 = 3;
+736:    private_key_hex: &str,
+738:    let sk = hex_to_bytes(private_key_hex)
+1031:    private_key_hex: &str,
+1035:    let sk = hex_to_bytes(private_key_hex)
+2252:            report.exit_code = UPGRADE_EXIT_SECURITY_REFUSAL;
+2264:            report.exit_code = UPGRADE_EXIT_SECURITY_REFUSAL;
+725:pub fn release_keyset_rotation_signing_bytes(
+733:pub fn sign_release_keyset_rotation(
+742:        &release_keyset_rotation_signing_bytes(new_keyset)?,
+745:    .map_err(|error| format!("release keyset rotation ML-DSA-65 sign failed: {error}"))?;
+759:    validate_release_keyset_v1(installed)?;
+760:    validate_release_keyset_v1(&rotation.new_keyset)?;
+776:    let signed = release_keyset_rotation_signing_bytes(&rotation.new_keyset)?;
+869:    let verification = verify_release_manifest_v3(&manifest, &keyset, manifest.valid_from_unix)?;
+911:pub fn release_manifest_signing_bytes(manifest: &ReleaseManifestV3) -> Result<Vec<u8>, String> {
+948:/// add their signatures with `sign_release_manifest_v3`, each on its own machine.
+953:    validate_release_keyset_v1(keyset)?;
+1019:    match verify_release_manifest_v3(&probe, keyset, manifest.valid_from_unix) {
+1026:pub fn sign_release_manifest_v3(
+1034:    let signing_bytes = release_manifest_signing_bytes(manifest)?;
+1042:    .map_err(|error| format!("release manifest ML-DSA-65 sign failed: {error}"))?;
+1053:pub fn validate_release_keyset_v1(keyset: &ReleaseKeysetV1) -> Result<(), String> {
+1115:pub fn verify_release_manifest_v3(
+1120:    validate_release_keyset_v1(keyset)?;
+1239:    let canonical = release_manifest_signing_bytes(manifest)?;
+2316:    let verification = match verify_release_manifest_v3(&manifest, &keyset, now_unix) {
+3667:                let sig = sign_release_manifest_v3(&manifest, id, publisher, pk, sk, 1_795_651_260)
+4559:            sign_release_keyset_rotation(keyset, &fixture.keys[index].0, &fixture.keys[index].3)
+4590:        let self_signed = sign_release_keyset_rotation(
+4692:        assert!(verify_release_manifest_v3(&manifest, &fixture.keyset, NOW).is_err());
+4696:                sign_release_manifest_v3(&manifest, id, publisher, pk, sk, NOW).expect("sign");
+4699:                verify_release_manifest_v3(&manifest, &fixture.keyset, NOW).is_ok(),
+4762:            verify_release_manifest_v3(&parsed, &fixture.keyset, parsed.valid_until_unix + 1)
+1061:        return Err("release keyset must enforce at least 2-of-3 signing policy".to_string());
+2330:    // Releases have an order. An older one is refused; there is no flag to skip this.
+2345:            report.error_code = Some("release_downgrade".to_string());
+2358:                report.error_code = Some("release_sequence_conflict".to_string());
+2365:            report.status = "up_to_date".to_string();
+2560:            report.status = "up_to_date".to_string();
+4243:    fn an_older_release_is_refused_and_the_same_release_is_up_to_date() {
+4262:            assert_eq!(report.error_code.as_deref(), Some("release_downgrade"));
+4269:                Some("release_sequence_conflict")
+4276:                (UPGRADE_EXIT_OK, "up_to_date")
+3249:    use postfiat_crypto_provider::{address_from_public_key, ml_dsa_65_keygen};
+3481:                let kp = ml_dsa_65_keygen().expect("keygen");
+4555:        let replacement = ml_dsa_65_keygen().expect("keygen");
+192:    pub min_compatible_protocol_version: u32,
+932:    pub min_compatible_protocol_version: u32,
+988:        min_compatible_protocol_version: inputs.min_compatible_protocol_version,
+3637:                min_compatible_protocol_version: 1,
+4656:            min_compatible_protocol_version: 1,
+== scripts/verify-release anchors ==
+42:SIGNING_CONTEXT = b"postfiat-l1-v2/release-manifest/v3"
+43:ALGORITHM = "ML-DSA-65"
+71:        raise NotVerified("keyset is not for ML-DSA-65 release manifests")
+85:def check_signatures(manifest: dict[str, Any], keyset: dict[str, Any], verify: Any) -> list[str]:
+162:        signers = check_signatures(
+163:            manifest, keyset, lambda key, message, signature: ML_DSA_65.verify(key, message, signature, ctx=SIGNING_CONTEXT)
+== docs/specs/validator-rpc-profiles-v1.md anchors ==
+28:1. **2-of-3 signed release manifest format** (`postfiat.release_manifest.v3`) and pinned keyset (`postfiat.release_keyset.v1`);
+46:- `release-manifest.json` (`postfiat.release_manifest.v3`), co-signed by **2-of-3 offline ML-DSA-65 release keys** (covering the independent second builder so no single publisher key is a single point of failure).
+55:  "keyset_id": "postfiat-release-keyset-2026-v1",
+90:  "prior_keyset_id": "postfiat-release-keyset-2026-v1",
+93:    { "signer_id": "release-lead-1", "algorithm_id": "ML-DSA-65", "signature_hex": "<6618-lowercase-hex>" },
+94:    { "signer_id": "security-custodian-3", "algorithm_id": "ML-DSA-65", "signature_hex": "<6618-lowercase-hex>" }
+99:- The signed bytes are the canonical JSON of `new_keyset`, with context `postfiat-l1-v2/release-keyset-rotation/v1`.
+156:    "keyset_id": "postfiat-release-keyset-2026-v1",
+169:      "signature_hex": "<6618-lowercase-hex>"
+177:      "signature_hex": "<6618-lowercase-hex>"
+== crates/crypto_provider anchors ==
+25:pub const ML_DSA_65_ALGORITHM: &str = "ML-DSA-65";
+26:pub const ML_DSA_65_PUBLIC_KEY_BYTES: usize = ml_dsa_65::PK_LEN;
+27:pub const ML_DSA_65_SIGNATURE_BYTES: usize = ml_dsa_65::SIG_LEN;
+70:pub fn ml_dsa_65_keygen() -> Result<MlDsa65KeyPair, CryptoError> {
+79:pub fn ml_dsa_65_keygen_from_seed(seed: &[u8; 32]) -> MlDsa65KeyPair {
+336:        let key_pair = ml_dsa_65_keygen().expect("keygen");
+394:        let first = ml_dsa_65_keygen_from_seed(&seed);
+395:        let second = ml_dsa_65_keygen_from_seed(&seed);
+396:        let other = ml_dsa_65_keygen_from_seed(&[43u8; 32]);
+439:            let key_pair = ml_dsa_65_keygen_from_seed(&key_seed);
+479:            for index in [0, 31, 32, 511, 1024, ML_DSA_65_SIGNATURE_BYTES - 1] {
+523:                &key_pair.public_key[..ML_DSA_65_PUBLIC_KEY_BYTES - 1],
+531:                &signature[..ML_DSA_65_SIGNATURE_BYTES - 1],
+539:        let key_pair = ml_dsa_65_keygen_from_seed(&[0x5au8; 32]);
+597:            let key_pair = ml_dsa_65_keygen_from_seed(&seed);
+598:            let key: [u8; ML_DSA_65_PUBLIC_KEY_BYTES] = key_pair
+15:experimental-slh = ["dep:fips205"]
+17:  "fips204/precompute-verify-matrix",
+18:  "fips204/riscv32-verify-arithmetic",
+20:sp1-cycle-tracking = ["fips204/sp1-cycle-tracking", "dep:sp1-zkvm"]
+23:fips205 = { version = "=0.5.0", optional = true, default-features = false, features = ["default-rng", "slh-dsa-sha2-256s", "slh-dsa-shake-256s"] }
+24:fips204 = { workspace = true }
+30:fips204-reference = { package = "fips204", version = "=0.4.6", default-features = false, features = ["ml-dsa-65", "ml-dsa-87"] }
+3:Status: validated for code review; not deployed  
+== zero-hit checks (must print 0 / nothing) ==
+ed25519 in release_upgrade.rs: 0
+ed25519 in crypto_provider/src/signature.rs: 0
+ed25519 in scripts/verify-release: 0
+files named *firmware* in tree: 0
+files named *hybrid* in tree: 0
+total tree entries (excluding .git): 9318
+== full-range dumps: every range cited in memo.md / index.md ==
+--- docs/release-process.md:4-6 ---
+4:     [v0.5.0-devnet2](https://github.com/postfiatorg/postfiatl1v2/releases/tag/v0.5.0-devnet2)
+5:     was published on 28 November at 19:36:29Z from `main` at
+6:     `9f04bf2a22c7b0e74ce927d20c91e9d18def6c16`, release sequence 3.
+--- docs/release-process.md:43-45 ---
+43: Production/mainnet promotion additionally requires external cryptography,
+44: circuits, contracts, and protocol review plus HSM/remote-signer custody and a
+45: production storage engine. Those are not implied by this process.
+--- docs/release-process.md:47-50 ---
+47: ## Public release, signed by two of three
+48: 
+49: A release that outside operators install is described by one manifest
+50: (`postfiat.release_manifest.v3`) that two of three release signers have signed.
+--- docs/release-process.md:55-60 ---
+55: **Who holds the keys today.** The format is two of three signers: release lead,
+56: independent builder, security custodian. Post Fiat is one developer today, and
+57: all three keys are held by that one person. The two signatures on a devnet
+58: release therefore show that the release came from the key holder and was not
+59: altered; they do not show that two people checked it. Release notes say so.
+60: When there are separate people, each makes a key on a machine of its own, and
+--- docs/release-process.md:63-73 ---
+63: **Once: the keys.** A signer makes a key and hands over only the public entry
+64: the command prints:
+65: 
+66: ```sh
+67: postfiat-node release-key-create --signer-id release-lead-1 --role release_lead --out-file release-lead-1.key.json
+68: ```
+69: 
+70: The three entries, with `threshold: 2`, are the keyset file
+71: (`postfiat.release_keyset.v1`) that operators install at
+72: `/etc/postfiat/release-keyset.json`. The private halves never leave the
+73: key holder's machine and are never in this repository.
+--- docs/release-process.md:129-135 ---
+129:    builds); 5, 6 and 10 stop the release. Limits: the candidate judges its own
+130:    replay, so a release that weakens `verify-blocks` or its devnet-2
+131:    tolerances passes; only code paths devnet-2 used are exercised; rules that
+132:    switch on at a future height are not tested; the aarch64 binary is not
+133:    replayed. The replay is the node's own `verify-blocks`, not the history
+134:    checkpoint builder, which is a separate replay and fails at block 12
+135:    ([#320](https://github.com/postfiatorg/postfiatl1v2/issues/320)).
+--- docs/release-process.md:162-166 ---
+162:    `--release-sequence` is one more than the last release of the chain; the
+163:    checkpoint is a finalized block the signers have checked on their own nodes.
+164: 
+165:    ```sh
+166:    postfiat-node release-manifest-create --keyset-file release-keyset.json \
+--- docs/release-process.md:186-186 ---
+186:    postfiat-node release-manifest-sign --manifest-file release-manifest.json --key-file release-lead-1.key.json
+--- docs/release-process.md:194-194 ---
+194:    postfiat-node release-manifest-verify --manifest-file release-manifest.json --keyset-file release-keyset.json \
+--- docs/release-process.md:198-207 ---
+198: **A first install** has no trusted `postfiat-node` yet, and a binary must not be
+199: the one to say it is genuine. The operator checks the download with
+200: `scripts/verify-release` (Python and `dilithium-py`; it runs nothing from the
+201: release): the two signatures against the keyset, and the binary against the
+202: manifest. The keyset comes from somewhere other than the download, and its
+203: SHA-256 is published with the release.
+204: 
+205: After that, an operator runs `postfiat-node upgrade --check` and `postfiat-node
+206: upgrade`: the installed binary checks the next one. A manifest with a lower `release_sequence` than the installed release
+207: is refused.
+--- docs/release-process.md:209-212 ---
+209: **Replacing a key.** Two signers of the current keyset sign the new keyset
+210: (`release-keyset-rotation-sign`), and operators apply it with `postfiat-node
+211: upgrade --rotate-keyset`. A manifest signed under the new keyset is refused
+212: until then.
+--- docs/release-process.md:214-214 ---
+214: `python/tests/test_release_flow.py` runs these commands end to end.
+--- docs/release-process.md:220-226 ---
+220: - `postfiatorg/postfiatl1v2` `main` has no branch protection. A pull request
+221:   can be merged by its author without review. With one developer there is no
+222:   second reviewer; the checks below are the gate, and a written review (an
+223:   agent or an outside reader) is requested for changes to consensus, state
+224:   transitions, cryptography, custody, bridge, release or upgrade code. **Every
+225:   finding of such a review is fixed, or named as open in the pull request,
+226:   before the merge.**
+--- .github/workflows/release-build.yml:3-10 ---
+3: # Builds the artifacts of a public release: the node for both architectures,
+4: # the unit bundle, the SBOM and the checksums. The release directory is
+5: # assembled only after the x86_64 node has replayed devnet-2 from its first
+6: # block, has rebuilt and matched the committed lane export guest identity, and
+7: # has run chains of 11 to 25 validators and six validators with separate
+8: # signers. It signs nothing and publishes nothing. The release lead builds the
+9: # manifest from these artifacts and two of the three release signers sign it
+10: # offline (docs/release-process.md).
+--- crates/node/src/release_upgrade.rs:23-23 ---
+23: pub const RELEASE_KEYSET_SCHEMA: &str = "postfiat.release_keyset.v1";
+--- crates/node/src/release_upgrade.rs:25-25 ---
+25: pub const RELEASE_MANIFEST_SIGNING_CONTEXT: &str = "postfiat-l1-v2/release-manifest/v3";
+--- crates/node/src/release_upgrade.rs:47-48 ---
+47: pub const RELEASE_KEYSET_ROTATION_SCHEMA: &str = "postfiat.release_keyset_rotation.v1";
+48: pub const RELEASE_KEYSET_ROTATION_CONTEXT: &str = "postfiat-l1-v2/release-keyset-rotation/v1";
+--- crates/node/src/release_upgrade.rs:73-79 ---
+73: pub const KEY_FILE_SCAN_MAX_BYTES: u64 = 1_048_576; // 1 MiB
+74: const KEY_FILE_MARKERS: &[&[u8]] = &[
+75:     b"\"private_key_hex\"",
+76:     b"\"private_key\"",
+77:     b"\"secret_key_hex\"",
+78:     b"\"secret_key\"",
+79: ];
+--- crates/node/src/release_upgrade.rs:85-86 ---
+85: pub const UPGRADE_EXIT_SECURITY_REFUSAL: i32 = 3;
+86: pub const UPGRADE_EXIT_PREFLIGHT_FAILED: i32 = 4;
+--- crates/node/src/release_upgrade.rs:192-192 ---
+192:     pub min_compatible_protocol_version: u32,
+--- crates/node/src/release_upgrade.rs:725-755 ---
+725: pub fn release_keyset_rotation_signing_bytes(
+726:     new_keyset: &ReleaseKeysetV1,
+727: ) -> Result<Vec<u8>, String> {
+728:     let value = serde_json::to_value(new_keyset)
+729:         .map_err(|error| format!("release keyset serialization failed: {error}"))?;
+730:     canonical_json_bytes(&value)
+731: }
+732: 
+733: pub fn sign_release_keyset_rotation(
+734:     new_keyset: &ReleaseKeysetV1,
+735:     signer_id: &str,
+736:     private_key_hex: &str,
+737: ) -> Result<ReleaseKeysetRotationSignatureV1, String> {
+738:     let sk = hex_to_bytes(private_key_hex)
+739:         .map_err(|error| format!("invalid release signer private key hex: {error}"))?;
+740:     let signature = ml_dsa_65_sign_with_context(
+741:         &sk,
+742:         &release_keyset_rotation_signing_bytes(new_keyset)?,
+743:         RELEASE_KEYSET_ROTATION_CONTEXT.as_bytes(),
+744:     )
+745:     .map_err(|error| format!("release keyset rotation ML-DSA-65 sign failed: {error}"))?;
+746:     Ok(ReleaseKeysetRotationSignatureV1 {
+747:         signer_id: signer_id.to_string(),
+748:         algorithm_id: ML_DSA_65_ALGORITHM.to_string(),
+749:         signature_hex: bytes_to_hex(&signature),
+750:     })
+751: }
+752: 
+753: /// A new keyset counts only when `threshold` signers of the installed keyset
+754: /// have signed it. Returns the signers that verified.
+755: pub fn verify_release_keyset_rotation(
+--- crates/node/src/release_upgrade.rs:911-911 ---
+911: pub fn release_manifest_signing_bytes(manifest: &ReleaseManifestV3) -> Result<Vec<u8>, String> {
+--- crates/node/src/release_upgrade.rs:1026-1052 ---
+1026: pub fn sign_release_manifest_v3(
+1027:     manifest: &ReleaseManifestV3,
+1028:     signer_id: &str,
+1029:     publisher: &str,
+1030:     public_key_hex: &str,
+1031:     private_key_hex: &str,
+1032:     signed_at_unix: u64,
+1033: ) -> Result<ReleaseSignatureV3, String> {
+1034:     let signing_bytes = release_manifest_signing_bytes(manifest)?;
+1035:     let sk = hex_to_bytes(private_key_hex)
+1036:         .map_err(|error| format!("invalid release signer private key hex: {error}"))?;
+1037:     let sig = ml_dsa_65_sign_with_context(
+1038:         &sk,
+1039:         &signing_bytes,
+1040:         RELEASE_MANIFEST_SIGNING_CONTEXT.as_bytes(),
+1041:     )
+1042:     .map_err(|error| format!("release manifest ML-DSA-65 sign failed: {error}"))?;
+1043:     Ok(ReleaseSignatureV3 {
+1044:         signer_id: signer_id.to_string(),
+1045:         publisher: publisher.to_string(),
+1046:         algorithm_id: ML_DSA_65_ALGORITHM.to_string(),
+1047:         public_key_hex: public_key_hex.to_string(),
+1048:         signed_at_unix,
+1049:         signature_hex: bytes_to_hex(&sig),
+1050:     })
+1051: }
+1052: 
+--- crates/node/src/release_upgrade.rs:1053-1110 ---
+1053: pub fn validate_release_keyset_v1(keyset: &ReleaseKeysetV1) -> Result<(), String> {
+1054:     if keyset.schema != RELEASE_KEYSET_SCHEMA {
+1055:         return Err(format!(
+1056:             "unexpected release keyset schema `{}` (expected `{RELEASE_KEYSET_SCHEMA}`)",
+1057:             keyset.schema
+1058:         ));
+1059:     }
+1060:     if keyset.threshold < 2 || keyset.threshold > keyset.total_signers || keyset.total_signers < 3 {
+1061:         return Err("release keyset must enforce at least 2-of-3 signing policy".to_string());
+1062:     }
+1063:     if keyset.algorithm_id != ML_DSA_65_ALGORITHM {
+1064:         return Err(format!(
+1065:             "unsupported release keyset algorithm `{}`",
+1066:             keyset.algorithm_id
+1067:         ));
+1068:     }
+1069:     if keyset.signing_context != RELEASE_MANIFEST_SIGNING_CONTEXT {
+1070:         return Err(format!(
+1071:             "unexpected release keyset signing_context `{}`",
+1072:             keyset.signing_context
+1073:         ));
+1074:     }
+1075:     if keyset.signers.len() != keyset.total_signers {
+1076:         return Err(format!(
+1077:             "release keyset has {} signers, expected {}",
+1078:             keyset.signers.len(),
+1079:             keyset.total_signers
+1080:         ));
+1081:     }
+1082:     let mut ids = BTreeSet::new();
+1083:     let mut keys = BTreeSet::new();
+1084:     for signer in &keyset.signers {
+1085:         if signer.signer_id.is_empty() || !ids.insert(signer.signer_id.as_str()) {
+1086:             return Err(format!(
+1087:                 "duplicate or empty signer_id `{}`",
+1088:                 signer.signer_id
+1089:             ));
+1090:         }
+1091:         if !is_lowercase_hex_len(&signer.public_key_hex, ML_DSA_65_PUBLIC_KEY_BYTES * 2) {
+1092:             return Err(format!(
+1093:                 "signer `{}` has invalid ML-DSA-65 public_key_hex",
+1094:                 signer.signer_id
+1095:             ));
+1096:         }
+1097:         if !keys.insert(signer.public_key_hex.as_str()) {
+1098:             return Err(format!(
+1099:                 "duplicate public_key_hex in keyset for `{}`",
+1100:                 signer.signer_id
+1101:             ));
+1102:         }
+1103:         let pk_bytes = hex_to_bytes(&signer.public_key_hex)
+1104:             .map_err(|error| format!("signer `{}` bad pubkey hex: {error}", signer.signer_id))?;
+1105:         ml_dsa_65_validate_public_key(&pk_bytes).map_err(|error| {
+1106:             format!(
+1107:                 "signer `{}` invalid ML-DSA-65 public key: {error}",
+1108:                 signer.signer_id
+1109:             )
+1110:         })?;
+--- crates/node/src/release_upgrade.rs:1115-1130 ---
+1115: pub fn verify_release_manifest_v3(
+1116:     manifest: &ReleaseManifestV3,
+1117:     keyset: &ReleaseKeysetV1,
+1118:     now_unix: u64,
+1119: ) -> Result<ReleaseManifestVerification, String> {
+1120:     validate_release_keyset_v1(keyset)?;
+1121:     if manifest.schema != RELEASE_MANIFEST_SCHEMA {
+1122:         return Err(format!(
+1123:             "unexpected release manifest schema `{}` (expected `{RELEASE_MANIFEST_SCHEMA}`)",
+1124:             manifest.schema
+1125:         ));
+1126:     }
+1127:     if manifest.release_id.trim().is_empty() || manifest.chain_id.trim().is_empty() {
+1128:         return Err("release_id and chain_id must be non-empty".to_string());
+1129:     }
+1130:     if manifest.release_sequence == 0 {
+--- crates/node/src/release_upgrade.rs:1239-1239 ---
+1239:     let canonical = release_manifest_signing_bytes(manifest)?;
+--- crates/node/src/release_upgrade.rs:1255-1281 ---
+1255:         if sig.algorithm_id != ML_DSA_65_ALGORITHM
+1256:             || sig.publisher != pinned.publisher
+1257:             || sig.public_key_hex != pinned.public_key_hex
+1258:         {
+1259:             return Err(format!(
+1260:                 "manifest signature metadata for `{}` does not match pinned keyset",
+1261:                 sig.signer_id
+1262:             ));
+1263:         }
+1264:         if !is_lowercase_hex_len(&sig.signature_hex, ML_DSA_65_SIGNATURE_BYTES * 2) {
+1265:             return Err(format!(
+1266:                 "manifest signature for `{}` has invalid ML-DSA-65 hex length",
+1267:                 sig.signer_id
+1268:             ));
+1269:         }
+1270:         let pk_bytes = hex_to_bytes(&sig.public_key_hex)
+1271:             .map_err(|error| format!("bad pubkey hex for `{}`: {error}", sig.signer_id))?;
+1272:         let sig_bytes = hex_to_bytes(&sig.signature_hex)
+1273:             .map_err(|error| format!("bad sig hex for `{}`: {error}", sig.signer_id))?;
+1274:         if !ml_dsa_65_verify_with_context(
+1275:             &pk_bytes,
+1276:             &canonical,
+1277:             &sig_bytes,
+1278:             RELEASE_MANIFEST_SIGNING_CONTEXT.as_bytes(),
+1279:         ) {
+1280:             return Err(format!(
+1281:                 "ML-DSA-65 signature verification failed for signer `{}`",
+--- crates/node/src/release_upgrade.rs:2330-2366 ---
+2330:     // Releases have an order. An older one is refused; there is no flag to skip this.
+2331:     let installed = match read_installed_release(&options.backup_dir) {
+2332:         Ok(installed) => installed,
+2333:         Err(error) => {
+2334:             report.exit_code = UPGRADE_EXIT_SECURITY_REFUSAL;
+2335:             report.error_code = Some("installed_release_record_invalid".to_string());
+2336:             report.message = Some(error);
+2337:             return report;
+2338:         }
+2339:     };
+2340:     if let Some(installed) = &installed {
+2341:         report.installed_release_id = Some(installed.release_id.clone());
+2342:         report.installed_release_sequence = Some(installed.release_sequence);
+2343:         if manifest.release_sequence < installed.release_sequence {
+2344:             report.exit_code = UPGRADE_EXIT_SECURITY_REFUSAL;
+2345:             report.error_code = Some("release_downgrade".to_string());
+2346:             report.message = Some(format!(
+2347:                 "release `{}` (sequence {}) is older than the installed `{}` (sequence {})",
+2348:                 manifest.release_id,
+2349:                 manifest.release_sequence,
+2350:                 installed.release_id,
+2351:                 installed.release_sequence
+2352:             ));
+2353:             return report;
+2354:         }
+2355:         if manifest.release_sequence == installed.release_sequence {
+2356:             if manifest.release_id != installed.release_id {
+2357:                 report.exit_code = UPGRADE_EXIT_SECURITY_REFUSAL;
+2358:                 report.error_code = Some("release_sequence_conflict".to_string());
+2359:                 report.message = Some(format!(
+2360:                     "release `{}` has the sequence {} of the installed `{}`",
+2361:                     manifest.release_id, manifest.release_sequence, installed.release_id
+2362:                 ));
+2363:                 return report;
+2364:             }
+2365:             report.status = "up_to_date".to_string();
+2366:             report.exit_code = UPGRADE_EXIT_OK;
+--- crates/node/src/release_upgrade.rs:3889-3955 ---
+3889:     fn signing_records_and_key_files_under_any_name_are_never_backed_up_or_rolled_back() {
+3890:         let fixture = Fixture::new("signing-state");
+3891:         let data_dir = fixture.options.data_dir.clone();
+3892:         let signing = [
+3893:             "block_proposal_vote_locks/v3/432000.json",
+3894:             "transport_votes/432000.precommit.block_vote.json",
+3895:             "consensus-v2-qcs/432000.json",
+3896:             "owned_locks.json",
+3897:             "owned_locks.wal",
+3898:             "owned_locks.guard",
+3899:             "ethereum-checkpoint-signing/state.json",
+3900:             "fastswap-control-signing/state.json",
+3901:         ];
+3902:         for relative in signing {
+3903:             let path = data_dir.join(relative);
+3904:             fs::create_dir_all(path.parent().unwrap()).unwrap();
+3905:             fs::write(&path, b"SIGNED_BEFORE_UPGRADE").unwrap();
+3906:         }
+3907:         let keys = ["finality-vote.key.json", "bridge/keys/issuer.json"];
+3908:         for relative in keys {
+3909:             let path = data_dir.join(relative);
+3910:             fs::create_dir_all(path.parent().unwrap()).unwrap();
+3911:             fs::write(&path, br#"{"address":"pf1","private_key_hex":"00ff"}"#).unwrap();
+3912:         }
+3913:         fs::write(data_dir.join("bridge/route.json"), b"{}").unwrap();
+3914:         assert_eq!(
+3915:             key_bearing_files(&data_dir, &backup_excludes(&[]).unwrap()).unwrap(),
+3916:             [
+3917:                 PathBuf::from("bridge/keys/issuer.json"),
+3918:                 PathBuf::from("finality-vote.key.json")
+3919:             ]
+3920:         );
+3921: 
+3922:         let mut hooks = fixture.hooks();
+3923:         hooks.new_binary_unhealthy = true;
+3924:         let report = execute_upgrade(&fixture.options, &hooks);
+3925:         assert_eq!(report.exit_code, UPGRADE_EXIT_ROLLED_BACK, "{report:?}");
+3926:         let backup = PathBuf::from(report.backup_path.expect("backup path"));
+3927:         assert_eq!(
+3928:             files_under(&backup.join("chain-data")),
+3929:             ["blocks/000001.json", "bridge/route.json", "ledger.dat"],
+3930:             "no signing record and no key file is in the backup"
+3931:         );
+3932:         let manifest: UpgradeBackupManifestV1 =
+3933:             serde_json::from_slice(&fs::read(backup.join("backup-manifest.json")).unwrap())
+3934:                 .unwrap();
+3935:         for relative in keys {
+3936:             assert!(
+3937:                 manifest.excluded_paths.contains(&relative.to_string()),
+3938:                 "{relative}"
+3939:             );
+3940:         }
+3941:         // After the rollback every one of them is where the failed binary left it.
+3942:         for relative in signing {
+3943:             assert_eq!(
+3944:                 fixture.data(relative),
+3945:                 b"SIGNED_BEFORE_UPGRADE",
+3946:                 "{relative}"
+3947:             );
+3948:         }
+3949:         for relative in keys {
+3950:             assert!(
+3951:                 fixture.data(relative).starts_with(b"{\"address\""),
+3952:                 "{relative}"
+3953:             );
+3954:         }
+3955:         assert_eq!(fixture.data("bridge/route.json"), b"{}");
+--- crates/node/src/release_upgrade.rs:4243-4276 ---
+4243:     fn an_older_release_is_refused_and_the_same_release_is_up_to_date() {
+4244:         let fixture = Fixture::new("order");
+4245:         let hooks = fixture.hooks();
+4246:         assert_eq!(
+4247:             execute_upgrade(&fixture.options, &hooks).exit_code,
+4248:             UPGRADE_EXIT_OK
+4249:         );
+4250:         let log_after_install = hooks.log();
+4251: 
+4252:         let mut options = fixture.options.clone();
+4253:         for check_only in [true, false] {
+4254:             options.check_only = check_only;
+4255:             // Validly signed, inside its validity window, and older.
+4256:             options.manifest_file = Some(fixture.manifest("v0.2.9-testnet", 6, rolling(), 2));
+4257:             let report = execute_upgrade(&options, &hooks);
+4258:             assert_eq!(
+4259:                 report.exit_code, UPGRADE_EXIT_SECURITY_REFUSAL,
+4260:                 "{report:?}"
+4261:             );
+4262:             assert_eq!(report.error_code.as_deref(), Some("release_downgrade"));
+4263:             assert_eq!(report.installed_release_sequence, Some(7));
+4264:             // The same sequence under another name.
+4265:             options.manifest_file = Some(fixture.manifest("v0.3.0-other", 7, rolling(), 2));
+4266:             let report = execute_upgrade(&options, &hooks);
+4267:             assert_eq!(
+4268:                 report.error_code.as_deref(),
+4269:                 Some("release_sequence_conflict")
+4270:             );
+4271:             // The installed release again.
+4272:             options.manifest_file = Some(fixture.manifest("v0.3.0-testnet", 7, rolling(), 2));
+4273:             let report = execute_upgrade(&options, &hooks);
+4274:             assert_eq!(
+4275:                 (report.exit_code, report.status.as_str()),
+4276:                 (UPGRADE_EXIT_OK, "up_to_date")
+--- scripts/verify-release:9-16 ---
+9: it needs Python 3.10+ and `dilithium-py` (`pip install dilithium-py`), and it
+10: reads the three files only. It checks that
+11: 
+12:   - the manifest is a `postfiat.release_manifest.v3` inside its validity window;
+13:   - at least `threshold` signers of the keyset signed these exact manifest
+14:     bytes (ML-DSA-65, context `postfiat-l1-v2/release-manifest/v3`), each once,
+15:     each with the key the keyset pins for it;
+16:   - the binary is the one the manifest names for the architecture: same size,
+--- scripts/verify-release:42-43 ---
+42: SIGNING_CONTEXT = b"postfiat-l1-v2/release-manifest/v3"
+43: ALGORITHM = "ML-DSA-65"
+--- scripts/verify-release:71-71 ---
+71:         raise NotVerified("keyset is not for ML-DSA-65 release manifests")
+--- scripts/verify-release:85-109 ---
+85: def check_signatures(manifest: dict[str, Any], keyset: dict[str, Any], verify: Any) -> list[str]:
+86:     pinned = check_keyset(keyset)
+87:     signatures = manifest.get("signatures")
+88:     if not isinstance(signatures, list):
+89:         raise NotVerified("manifest has no signatures")
+90:     message = canonical_json_bytes({**manifest, "signatures": []})
+91:     verified: set[str] = set()
+92:     for entry in signatures:
+93:         signer_id = entry.get("signer_id") if isinstance(entry, dict) else None
+94:         signer = pinned.get(signer_id)
+95:         if signer is None:
+96:             raise NotVerified(f"signature by `{signer_id}`, who is not in the keyset")
+97:         if signer_id in verified:
+98:             raise NotVerified(f"`{signer_id}` signed twice")
+99:         if entry.get("algorithm_id") != ALGORITHM or entry.get("public_key_hex") != signer["public_key_hex"]:
+100:             raise NotVerified(f"signature by `{signer_id}` is not under the key the keyset pins for it")
+101:         try:
+102:             ok = verify(bytes.fromhex(signer["public_key_hex"]), message, bytes.fromhex(entry.get("signature_hex", "")))
+103:         except ValueError:
+104:             ok = False
+105:         if not ok:
+106:             raise NotVerified(f"signature by `{signer_id}` does not verify")
+107:         verified.add(signer_id)
+108:     if len(verified) < keyset["threshold"]:
+109:         raise NotVerified(f"{len(verified)} valid signature(s), the keyset needs {keyset['threshold']}")
+--- docs/specs/validator-rpc-profiles-v1.md:28-28 ---
+28: 1. **2-of-3 signed release manifest format** (`postfiat.release_manifest.v3`) and pinned keyset (`postfiat.release_keyset.v1`);
+--- docs/specs/validator-rpc-profiles-v1.md:35-46 ---
+35: ## 2. 2-of-3 Signed Release Manifest Format (`postfiat.release_manifest.v3`)
+36: 
+37: ### 2.1 Release Channel Artifacts
+38: 
+39: Every tagged public release (`linux-x86_64` and `linux-aarch64`) publishes an immutable bundle containing:
+40: 
+41: - `postfiat-node-linux-x86_64` and `postfiat-node-linux-aarch64` binaries;
+42: - Packaged systemd unit templates (validator, two-user signer, private RPC replica, public RPC replica) and Docker Compose profiles;
+43: - Deterministic CycloneDX SBOM (`postfiat-cargo-sbom.cdx.json`);
+44: - `SHA256SUMS`;
+45: - Pinned finalized catch-up checkpoint (`checkpoint_height`, `checkpoint_block_hash`, `checkpoint_state_root`, `certificate_id`, `committee_epoch`);
+46: - `release-manifest.json` (`postfiat.release_manifest.v3`), co-signed by **2-of-3 offline ML-DSA-65 release keys** (covering the independent second builder so no single publisher key is a single point of failure).
+--- docs/specs/validator-rpc-profiles-v1.md:49-83 ---
+49: 
+50: Installed at `/etc/postfiat/release-keyset.json` (mode `0644`, owned by `root:root`):
+51: 
+52: ```json
+53: {
+54:   "schema": "postfiat.release_keyset.v1",
+55:   "keyset_id": "postfiat-release-keyset-2026-v1",
+56:   "threshold": 2,
+57:   "total_signers": 3,
+58:   "algorithm_id": "ML-DSA-65",
+59:   "signing_context": "postfiat-l1-v2/release-manifest/v3",
+60:   "signers": [
+61:     {
+62:       "signer_id": "release-lead-1",
+63:       "role": "release_lead",
+64:       "publisher": "<bech32-or-hex-publisher-address>",
+65:       "public_key_hex": "<3904-lowercase-hex-mldsa65-pubkey>"
+66:     },
+67:     {
+68:       "signer_id": "independent-builder-2",
+69:       "role": "independent_builder",
+70:       "publisher": "<bech32-or-hex-publisher-address>",
+71:       "public_key_hex": "<3904-lowercase-hex-mldsa65-pubkey>"
+72:     },
+73:     {
+74:       "signer_id": "security-custodian-3",
+75:       "role": "security_custodian",
+76:       "publisher": "<bech32-or-hex-publisher-address>",
+77:       "public_key_hex": "<3904-lowercase-hex-mldsa65-pubkey>"
+78:     }
+79:   ]
+80: }
+81: ```
+82: 
+83: ### 2.2.1 Keyset rotation (`postfiat.release_keyset_rotation.v1`)
+--- docs/specs/validator-rpc-profiles-v1.md:85-101 ---
+85: A new keyset is accepted only when two signers of the keyset it replaces have signed it:
+86: 
+87: ```json
+88: {
+89:   "schema": "postfiat.release_keyset_rotation.v1",
+90:   "prior_keyset_id": "postfiat-release-keyset-2026-v1",
+91:   "new_keyset": { "schema": "postfiat.release_keyset.v1", "keyset_id": "postfiat-release-keyset-2027-v1", "...": "..." },
+92:   "signatures": [
+93:     { "signer_id": "release-lead-1", "algorithm_id": "ML-DSA-65", "signature_hex": "<6618-lowercase-hex>" },
+94:     { "signer_id": "security-custodian-3", "algorithm_id": "ML-DSA-65", "signature_hex": "<6618-lowercase-hex>" }
+95:   ]
+96: }
+97: ```
+98: 
+99: - The signed bytes are the canonical JSON of `new_keyset`, with context `postfiat-l1-v2/release-keyset-rotation/v1`.
+100: - `postfiat-node upgrade --rotate-keyset FILE` checks that `prior_keyset_id` is the installed keyset, that two distinct installed signers verify, and that the new `keyset_id` differs. It then replaces `--keyset-file` atomically and keeps the old file beside it as `<keyset-file>.<prior_keyset_id>`.
+101: - It changes nothing else and never runs as part of a binary upgrade. A manifest signed under the new keyset is refused until the rotation has been applied.
+--- docs/specs/validator-rpc-profiles-v1.md:104-181 ---
+104: ### 2.3 Release Manifest Schema (`postfiat.release_manifest.v3`)
+105: 
+106: This evolves `postfiat.deployment_manifest.v2` (see [`signed-deployment-manifest.md`](../runbooks/signed-deployment-manifest.md)) to a 2-of-3 multi-architecture public release manifest:
+107: 
+108: ```json
+109: {
+110:   "schema": "postfiat.release_manifest.v3",
+111:   "release_id": "v0.3.0-testnet",
+112:   "release_sequence": 7,
+113:   "created_unix": 1795651200,
+114:   "valid_from_unix": 1795651200,
+115:   "valid_until_unix": 1803427200,
+116:   "chain_id": "postfiat-testnet-1",
+117:   "genesis_hash": "<96-lowercase-hex-sha3-384>",
+118:   "git_revision": "<40-lowercase-hex-commit-sha>",
+119:   "build_profile": "release",
+120:   "build_features": ["privacy", "rpc", "transport"],
+121:   "protocol_version": 2,
+122:   "min_compatible_protocol_version": 1,
+123:   "rpc_schema": "postfiat-local-rpc-v1",
+124:   "rollout": {
+125:     "mode": "activation_height",
+126:     "activation_height": 500000,
+127:     "advance_warning_blocks": 28800,
+128:     "halt_if_missed": true
+129:   },
+130:   "checkpoint": {
+131:     "height": 432000,
+132:     "block_hash": "<96-lowercase-hex-sha3-384>",
+133:     "state_root": "<96-lowercase-hex-sha3-384>",
+134:     "certificate_id": "<96-lowercase-hex-sha3-384>",
+135:     "committee_epoch": 12
+136:   },
+137:   "artifacts": {
+138:     "linux-x86_64": {
+139:       "binary_url": "https://releases.postfiat.org/v0.3.0-testnet/postfiat-node-linux-x86_64",
+140:       "binary_sha256": "<64-lowercase-hex-sha256>",
+141:       "binary_size_bytes": 28412928
+142:     },
+143:     "linux-aarch64": {
+144:       "binary_url": "https://releases.postfiat.org/v0.3.0-testnet/postfiat-node-linux-aarch64",
+145:       "binary_sha256": "<64-lowercase-hex-sha256>",
+146:       "binary_size_bytes": 27918336
+147:     },
+148:     "systemd_bundle_sha256": "<64-lowercase-hex-sha256>",
+149:     "docker_profiles_sha256": "<64-lowercase-hex-sha256>",
+150:     "sbom_sha256": "<64-lowercase-hex-sha256>",
+151:     "checksums_sha256": "<64-lowercase-hex-sha256>",
+152:     "swap_circuit_metadata_sha256": "<64-lowercase-hex-sha256>",
+153:     "private_egress_circuit_metadata_sha256": "<64-lowercase-hex-sha256>"
+154:   },
+155:   "signing_policy": {
+156:     "keyset_id": "postfiat-release-keyset-2026-v1",
+157:     "threshold": 2,
+158:     "total_signers": 3,
+159:     "algorithm_id": "ML-DSA-65",
+160:     "signing_context": "postfiat-l1-v2/release-manifest/v3"
+161:   },
+162:   "signatures": [
+163:     {
+164:       "signer_id": "release-lead-1",
+165:       "publisher": "<publisher-address>",
+166:       "algorithm_id": "ML-DSA-65",
+167:       "public_key_hex": "<3904-lowercase-hex>",
+168:       "signed_at_unix": 1795651260,
+169:       "signature_hex": "<6618-lowercase-hex>"
+170:     },
+171:     {
+172:       "signer_id": "independent-builder-2",
+173:       "publisher": "<publisher-address>",
+174:       "algorithm_id": "ML-DSA-65",
+175:       "public_key_hex": "<3904-lowercase-hex>",
+176:       "signed_at_unix": 1795651320,
+177:       "signature_hex": "<6618-lowercase-hex>"
+178:     }
+179:   ]
+180: }
+181: ```
+--- crates/crypto_provider/src/lib.rs:16-27 ---
+16:     AllowedSchemes, SignatureError, SignatureFamily, SignatureKeyPair, SignatureScheme,
+17:     MAX_SIGNATURE_CONTEXT_BYTES, ML_DSA_65_PRIVATE_KEY_BYTES, ML_DSA_87_ALGORITHM,
+18:     ML_DSA_87_PRIVATE_KEY_BYTES, ML_DSA_87_PUBLIC_KEY_BYTES, ML_DSA_87_SIGNATURE_BYTES,
+19:     SLH_DSA_256S_PRIVATE_KEY_BYTES, SLH_DSA_256S_PUBLIC_KEY_BYTES, SLH_DSA_256S_SIGNATURE_BYTES,
+20:     SLH_DSA_SHA2_256S_ALGORITHM, SLH_DSA_SHAKE_256S_ALGORITHM,
+21:     UNSUPPORTED_SIGNATURE_ALGORITHM_CODE,
+22: };
+23: 
+24: pub const CRATE_PURPOSE: &str = "versioned post-quantum crypto provider interfaces";
+25: pub const ML_DSA_65_ALGORITHM: &str = "ML-DSA-65";
+26: pub const ML_DSA_65_PUBLIC_KEY_BYTES: usize = ml_dsa_65::PK_LEN;
+27: pub const ML_DSA_65_SIGNATURE_BYTES: usize = ml_dsa_65::SIG_LEN;
+--- crates/crypto_provider/src/signature.rs:29-29 ---
+29: pub const ML_DSA_87_ALGORITHM: &str = "ML-DSA-87";
+--- crates/crypto_provider/src/signature.rs:37-38 ---
+37: pub const SLH_DSA_SHA2_256S_ALGORITHM: &str = "SLH-DSA-SHA2-256s";
+38: pub const SLH_DSA_SHAKE_256S_ALGORITHM: &str = "SLH-DSA-SHAKE-256s";
+== firmware: content search over the whole tree (excluding .git) ==
+/home/hatch/workspace/scratch/pftl1v2-release-signing/benchmarks/state-engine/pfchk3-quiet-9950x/machine.txt:9:Storage: WD_BLACK SN850X 2000GB, firmware 620361WD, write back, FUA 1
+== commit-to-blob provenance ==
+Pinned HEAD via git ls-remote (no content fetch), saved in outputs/raw/pinned-head-ls-remote.txt:
+3e0eeaffd1edcbb87d14749c0d1d11904a9c031c	HEAD
+Local checkout verification (clone run 2026-12-07 ~04:40-04:47 WIB, command: git clone https://github.com/postfiatorg/postfiatl1v2.git . && git checkout 3e0eeaffd1edcbb87d14749c0d1d11904a9c031c; exit 0):
+  git rev-parse HEAD -> 3e0eeaffd1edcbb87d14749c0d1d11904a9c031c
+  git log -1 -> 3e0eeaffd1edcbb87d14749c0d1d11904a9c031c 2026-12-05 21:50:00 -0400 CI: cancel a pull request's superseded runs when a newer commit is pushed (#557)
+  git status -> clean (no output); checkout size 534M
+Blob SHAs above were computed from the checked-out file bytes (SHA-1 of 'blob <len>\\0' + content), so each cited file's SHA is the pinned-commit blob SHA for that path.
+== end pin checks ==

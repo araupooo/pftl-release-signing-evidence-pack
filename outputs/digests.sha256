@@ -1,0 +1,16 @@
+0064bac27c312d4abba8bbeb1d661e8df9925f321ddaa9e68f9bdaef6148bc08  ./pin-checks.txt
+2cd5f584962603ee67376805f1958e816b7e36aa67bfa18ce0886d3ed76404b1  ./raw/SHA256SUMS
+a481ec2c48c84c38bcbc09affd054ff17a69e055cf7634e5b77d56bcba25dda5  ./raw/commit-api.json
+dbdcfef2aa711fcf2107ad91183e3169e375aaa2a2b77855f756566488a572bb  ./raw/pinned-head-ls-remote.txt
+1a90aeb17c71fda99aaaa7876b40173f89988682df090c87a1240d38bc7d5316  ./raw/prior-pack-compromise-playbook.md
+6d75bbec7a006fce13adc2486d06e1b5a8319d514e21b7207fb0284422fc76a5  ./raw/prior-pack-readme.md
+9e241def3c127ecb1ff028abe78e8b88800b4e7ec8bb4d3b3d0319612525d7ac  ./raw/prior-pack-repo-api.json
+1dec658f08ca010ad6958b4abab769753e967056c61b0f714e8e74b6fd2916b4  ./raw/prior-pack-scheme-comparison.md
+5fc24dfbc9e81006688d4224472a40aeb36ed11b0680191241d0e165bf3eee33  ./raw/prior-repos-ls-remote.txt
+067665e9539b604d443daa287ed612242bd945fbb6b00b8e26188984314a5e5e  ./raw/release-api.json
+db8a71a1526f0ac234a209c622743418cb95e56e36e79a0cc197fe786cd99851  ./raw/release-keyset.json
+8254d8efd1c245b2fda2608961fc9bbba1611c58529dba45adf578e0330534fa  ./raw/release-manifest.json
+f3e8430d6cc7f35503e96b4a99f325cd32c5ed4ecf8ca969a1317071b32d5b50  ./results.json
+dcffc54f545535a575e2e412d4a1969905e82e243d328c4e1d840582f830490f  ./results.txt
+12d681c032eee5a87b7301602591b565107bd78208f6100afd948fac6b2aca7f  ./run.log
+318a18b32195913e3b8ef477b4a30aa1043fe31ae6ad75bcf41224fb7c418e89  raw/postfiat-node-linux-x86_64 (downloaded input, not committed)

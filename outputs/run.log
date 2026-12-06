@@ -1,0 +1,48 @@
+== PFTL post-quantum release-signing pack harness ==
+pinned commit: 3e0eeaffd1edcbb87d14749c0d1d11904a9c031c
+release tag:   v0.5.0-devnet2
+run start (unix): 1796594322
+[PASS] P1 pinned commit SHA matches api sha=3e0eeaffd1edcbb87d14749c0d1d11904a9c031c
+[PASS] P2 release tag + published date tag=v0.5.0-devnet2 published_at=2026-11-28T19:36:29Z
+[PASS] P2 release has 8 assets count=8
+[INFO] release-manifest.json: 24144 bytes sha256=8254d8efd1c245b2fda2608961fc9bbba1611c58529dba45adf578e0330534fa
+[INFO] release-keyset.json: 12444 bytes sha256=db8a71a1526f0ac234a209c622743418cb95e56e36e79a0cc197fe786cd99851
+[INFO] SHA256SUMS: 462 bytes sha256=2cd5f584962603ee67376805f1958e816b7e36aa67bfa18ce0886d3ed76404b1
+[PASS] P3 manifest schema is postfiat.release_manifest.v3 
+[PASS] P3 manifest git_revision is 9f04bf2a22c7b0e74ce927d20c91e9d18def6c16 (release built from an older commit than the pinned HEAD — recorded, not an error)
+[PASS] P3 manifest release_sequence is 3 
+[PASS] P4 keyset schema 
+[PASS] P4 keyset algorithm ML-DSA-65 
+[PASS] P4 keyset signing context 
+[PASS] P4 keyset signer count == total_signers == 3 count=3 total=3
+[PASS] P4 keyset threshold 2 (2 <= threshold <= total) threshold=2
+[PASS] P4 keyset distinct signer ids and keys ids=['release-lead-1', 'independent-builder-2', 'security-custodian-3']
+[PASS] P4 each public key is 1952 bytes (ML-DSA-65) hex lens=[3904, 3904, 3904]
+[PASS] P4 keyset_id matches manifest signing_policy keyset_id=postfiat-release-keyset-devnet2-v1
+[PASS] P5 manifest has exactly 2 signatures count=2
+[PASS] P5 signature verifies: release-lead-1 alg=True pinned_key=True verify=True
+[PASS] P5 signature verifies: independent-builder-2 alg=True pinned_key=True verify=True
+[PASS] P5 verified signers meet threshold 2 verified=['independent-builder-2', 'release-lead-1']
+[PASS] P5 each signature is 3309 bytes (ML-DSA-65) hex lens=[6618, 6618]
+[PASS] P5 manifest validity window covers now window=[1795894357, 1803670357] now=1796594330
+[INFO] downloading x86_64 binary (78 MB) for the P6 check ...
+[PASS] P6 binary size matches manifest size=78323408 manifest=78323408
+[PASS] P6 binary SHA-256 matches manifest sha256=318a18b32195913e3b8ef477b4a30aa1043fe31ae6ad75bcf41224fb7c418e89
+[PASS] P6 binary is a 64-bit ELF x86-64 executable/shared object EI_CLASS=2 e_type=3 e_machine=62
+[PASS] P6 SHA256SUMS entry matches downloaded binary 
+[PASS] P7 N1 one signature removed (below threshold) rejected reason=1 valid, need 2
+[PASS] P7 N2 tampered artifact binary_sha256 (signature no longer matches) rejected reason=signer release-lead-1 signature does not verify
+[PASS] P7 N3 keyset public key replaced with a fresh ML-DSA-65 key rejected reason=signer release-lead-1 not under pinned key
+[PASS] P7 N4 duplicate signature entry rejected reason=signer release-lead-1 unknown/duplicate
+[PASS] P7 N5 expired manifest rejected reason=validity window
+[PASS] P7 N6 signature under wrong context rejected 
+[PASS] P8 ML-DSA-65 verify measured (200 runs) mean=14185.6 us/verify, 70 verifies/sec, 2-of-3 quorum ~= 28.37 ms
+[PASS] P8 ML-DSA-65 keygen/sign measured (20 runs each) keygen mean=12333.0 us, sign mean=83317.3 us
+[PASS] P9 SIMULATION S1 installed seq 3, candidate seq 2 -> refused:release_downgrade 
+[PASS] P9 SIMULATION S2 installed seq 3, candidate seq 3, different id -> refused:release_sequence_conflict 
+[PASS] P9 SIMULATION S3 installed seq 3, candidate seq 3, same id -> up_to_date 
+[PASS] P9 SIMULATION S4 installed seq 3, candidate seq 4 -> upgrade_accepted 
+[INFO] P9 S5 min_compatible_protocol_version enforcement: UNTESTABLE/UNVERIFIED (see memo F-4)
+[PASS] P10 public keys 1952 bytes, signatures 3309 bytes (ML-DSA-65 sizes) 
+[INFO] wrote results.json, results.txt, digests.sha256 (run.log hashed by caller after exit)
+[INFO] failures: none

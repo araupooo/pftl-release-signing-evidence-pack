@@ -1,0 +1,219 @@
+{
+  "asset_digests": {
+    "SHA256SUMS": "2cd5f584962603ee67376805f1958e816b7e36aa67bfa18ce0886d3ed76404b1",
+    "release-keyset.json": "db8a71a1526f0ac234a209c622743418cb95e56e36e79a0cc197fe786cd99851",
+    "release-manifest.json": "8254d8efd1c245b2fda2608961fc9bbba1611c58529dba45adf578e0330534fa"
+  },
+  "binary": {
+    "elf_x86_64": true,
+    "sha256": "318a18b32195913e3b8ef477b4a30aa1043fe31ae6ad75bcf41224fb7c418e89",
+    "size": 78323408
+  },
+  "checks": {
+    "P1 pinned commit SHA matches": {
+      "detail": "api sha=3e0eeaffd1edcbb87d14749c0d1d11904a9c031c",
+      "pass": true
+    },
+    "P10 public keys 1952 bytes, signatures 3309 bytes (ML-DSA-65 sizes)": {
+      "detail": "",
+      "pass": true
+    },
+    "P2 release has 8 assets": {
+      "detail": "count=8",
+      "pass": true
+    },
+    "P2 release tag + published date": {
+      "detail": "tag=v0.5.0-devnet2 published_at=2026-11-28T19:36:29Z",
+      "pass": true
+    },
+    "P3 manifest git_revision is 9f04bf2a22c7b0e74ce927d20c91e9d18def6c16": {
+      "detail": "(release built from an older commit than the pinned HEAD \u2014 recorded, not an error)",
+      "pass": true
+    },
+    "P3 manifest release_sequence is 3": {
+      "detail": "",
+      "pass": true
+    },
+    "P3 manifest schema is postfiat.release_manifest.v3": {
+      "detail": "",
+      "pass": true
+    },
+    "P4 each public key is 1952 bytes (ML-DSA-65)": {
+      "detail": "hex lens=[3904, 3904, 3904]",
+      "pass": true
+    },
+    "P4 keyset algorithm ML-DSA-65": {
+      "detail": "",
+      "pass": true
+    },
+    "P4 keyset distinct signer ids and keys": {
+      "detail": "ids=['release-lead-1', 'independent-builder-2', 'security-custodian-3']",
+      "pass": true
+    },
+    "P4 keyset schema": {
+      "detail": "",
+      "pass": true
+    },
+    "P4 keyset signer count == total_signers == 3": {
+      "detail": "count=3 total=3",
+      "pass": true
+    },
+    "P4 keyset signing context": {
+      "detail": "",
+      "pass": true
+    },
+    "P4 keyset threshold 2 (2 <= threshold <= total)": {
+      "detail": "threshold=2",
+      "pass": true
+    },
+    "P4 keyset_id matches manifest signing_policy": {
+      "detail": "keyset_id=postfiat-release-keyset-devnet2-v1",
+      "pass": true
+    },
+    "P5 each signature is 3309 bytes (ML-DSA-65)": {
+      "detail": "hex lens=[6618, 6618]",
+      "pass": true
+    },
+    "P5 manifest has exactly 2 signatures": {
+      "detail": "count=2",
+      "pass": true
+    },
+    "P5 manifest validity window covers now": {
+      "detail": "window=[1795894357, 1803670357] now=1796594330",
+      "pass": true
+    },
+    "P5 signature verifies: independent-builder-2": {
+      "detail": "alg=True pinned_key=True verify=True",
+      "pass": true
+    },
+    "P5 signature verifies: release-lead-1": {
+      "detail": "alg=True pinned_key=True verify=True",
+      "pass": true
+    },
+    "P5 verified signers meet threshold 2": {
+      "detail": "verified=['independent-builder-2', 'release-lead-1']",
+      "pass": true
+    },
+    "P6 SHA256SUMS entry matches downloaded binary": {
+      "detail": "",
+      "pass": true
+    },
+    "P6 binary SHA-256 matches manifest": {
+      "detail": "sha256=318a18b32195913e3b8ef477b4a30aa1043fe31ae6ad75bcf41224fb7c418e89",
+      "pass": true
+    },
+    "P6 binary is a 64-bit ELF x86-64 executable/shared object": {
+      "detail": "EI_CLASS=2 e_type=3 e_machine=62",
+      "pass": true
+    },
+    "P6 binary size matches manifest": {
+      "detail": "size=78323408 manifest=78323408",
+      "pass": true
+    },
+    "P7 N1 one signature removed (below threshold) rejected": {
+      "detail": "reason=1 valid, need 2",
+      "pass": true
+    },
+    "P7 N2 tampered artifact binary_sha256 (signature no longer matches) rejected": {
+      "detail": "reason=signer release-lead-1 signature does not verify",
+      "pass": true
+    },
+    "P7 N3 keyset public key replaced with a fresh ML-DSA-65 key rejected": {
+      "detail": "reason=signer release-lead-1 not under pinned key",
+      "pass": true
+    },
+    "P7 N4 duplicate signature entry rejected": {
+      "detail": "reason=signer release-lead-1 unknown/duplicate",
+      "pass": true
+    },
+    "P7 N5 expired manifest rejected": {
+      "detail": "reason=validity window",
+      "pass": true
+    },
+    "P7 N6 signature under wrong context rejected": {
+      "detail": "",
+      "pass": true
+    },
+    "P8 ML-DSA-65 keygen/sign measured (20 runs each)": {
+      "detail": "keygen mean=12333.0 us, sign mean=83317.3 us",
+      "pass": true
+    },
+    "P8 ML-DSA-65 verify measured (200 runs)": {
+      "detail": "mean=14185.6 us/verify, 70 verifies/sec, 2-of-3 quorum ~= 28.37 ms",
+      "pass": true
+    },
+    "P9 S5 min_compatible_protocol_version enforcement": {
+      "detail": "UNTESTABLE/UNVERIFIED: field carried in manifest (min_compatible_protocol_version=1) but no comparison against the installed binary's protocol version was found in release_upgrade.rs; see memo F-4.",
+      "pass": null
+    },
+    "P9 SIMULATION S1 installed seq 3, candidate seq 2 -> refused:release_downgrade": {
+      "detail": "",
+      "pass": true
+    },
+    "P9 SIMULATION S2 installed seq 3, candidate seq 3, different id -> refused:release_sequence_conflict": {
+      "detail": "",
+      "pass": true
+    },
+    "P9 SIMULATION S3 installed seq 3, candidate seq 3, same id -> up_to_date": {
+      "detail": "",
+      "pass": true
+    },
+    "P9 SIMULATION S4 installed seq 3, candidate seq 4 -> upgrade_accepted": {
+      "detail": "",
+      "pass": true
+    }
+  },
+  "commit": {
+    "author": "goodalexander",
+    "date": "2026-12-06T01:50:00Z",
+    "message": "CI: cancel a pull request's superseded runs when a newer commit is pushed (#557)\n\n* CI: cancel a pull request's superseded runs when a newer commit is pushed\n\nRuns on main are never cancelled. Without this, each push to a pull request left its older runs in the queue; on 5 December 46 of 78 queued or running pull request runs were for commits that had already been replaced.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\n\n* CI concurrency: isolate every non-pull-request run and every rerun (review fix)\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\n\n* Leave the PQ workflow untouched: its circuit-equivalence step already fails on its own and only runs when that file changes\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Fable 5.2 <noreply@anthropic.com>",
+    "sha": "3e0eeaffd1edcbb87d14749c0d1d11904a9c031c"
+  },
+  "failures": [],
+  "manifest": {
+    "git_revision": "9f04bf2a22c7b0e74ce927d20c91e9d18def6c16",
+    "keyset_id": "postfiat-release-keyset-devnet2-v1",
+    "min_compatible_protocol_version": 1,
+    "protocol_version": 1,
+    "release_id": "v0.5.0-devnet2",
+    "release_sequence": 3,
+    "schema": "postfiat.release_manifest.v3",
+    "threshold": 2
+  },
+  "pin": "3e0eeaffd1edcbb87d14749c0d1d11904a9c031c",
+  "release": {
+    "assets": [
+      "SHA256SUMS",
+      "postfiat-cargo-sbom.cdx.json",
+      "postfiat-docker-profiles.tar",
+      "postfiat-node-linux-aarch64",
+      "postfiat-node-linux-x86_64",
+      "postfiat-units.tar",
+      "release-keyset.json",
+      "release-manifest.json"
+    ],
+    "published_at": "2026-11-28T19:36:29Z",
+    "tag": "v0.5.0-devnet2"
+  },
+  "release_tag": "v0.5.0-devnet2",
+  "run_finished_unix": 1796594369,
+  "signing_message_sha256": "610857e3428e7cf17fb75ac07aab9a0016f1cd5e8ea3fa0fbc355194a3a20da5",
+  "timing": {
+    "keygen_mean_us": 12333.0,
+    "keygen_runs": 20,
+    "quorum_2of3_ms": 28.371,
+    "sign_mean_us": 83317.3,
+    "sign_runs": 20,
+    "verify_mean_us": 14185.6,
+    "verify_runs": 200
+  },
+  "validity_window": {
+    "from": 1795894357,
+    "now": 1796594330,
+    "until": 1803670357
+  },
+  "verified_signers": [
+    "independent-builder-2",
+    "release-lead-1"
+  ]
+}
