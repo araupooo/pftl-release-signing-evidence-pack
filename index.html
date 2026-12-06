@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PFTL Post-Quantum Release-Signing Evidence Pack — Results</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #1a1a1a; }
+  h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; margin-top: 2rem; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  pre { background: #f4f4f4; padding: 1rem; overflow-x: auto; border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; margin: 0.5rem 0; }
+  th, td { border: 1px solid #ccc; padding: 0.45rem 0.6rem; text-align: left; font-size: 0.92rem; vertical-align: top; }
+  th { background: #f4f4f4; }
+  .pass { color: #0a6b1f; font-weight: 600; } .gap { color: #8a5a00; font-weight: 600; }
+  .rec { background: #eef6ee; border-left: 4px solid #0a6b1f; padding: 0.8rem 1rem; }
+  .note { background: #fff7e6; border-left: 4px solid #d9930d; padding: 0.8rem 1rem; }
+  .mono { word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>PFTL Post-Quantum Release-Signing Evidence Pack — Results</h1>
+<p>Evidence pack assessing hybrid Ed25519 + ML-DSA-65 firmware and release
+signing against a pinned postfiatl1v2 commit and primary public references.
+Pack date: 2026-12-07. Full pack (memo, claim-to-evidence index, harness,
+unedited outputs) is in this repository.</p>
+
+<h2>Pinned commit</h2>
+<p><code class="mono">3e0eeaffd1edcbb87d14749c0d1d11904a9c031c</code><br>
+postfiatorg/postfiatl1v2, <code>main</code>, #557,
+"CI: cancel a pull request's superseded runs when a newer commit is pushed",
+2026-12-06T01:50:00Z. Verified via GitHub API and a local checkout
+(harness check P1, <code>outputs/pin-checks.txt</code>).</p>
+
+<h2>Principal recommendation</h2>
+<div class="rec"><strong>Adopt ML-DSA-only release signing. Do not claim a
+"hybrid Ed25519 + ML-DSA-65" design — none exists in the pinned source.</strong>
+Release signing is pure FIPS 204 ML-DSA-65 end to end. The strongest
+supported design is the documented 2-of-3 ML-DSA-65 manifest, hardened:
+genuinely independent signers, HSM custody, a written compromise-response
+procedure, <code>min_compatible_protocol_version</code> enforcement, and
+branch protection on <code>main</code>. See <code>memo.md</code> (F-1–F-8).</div>
+
+<h2>Measured results (harness, live probes)</h2>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Published manifest verifies (2 signatures, threshold 2)</td><td class="pass">PASS — release-lead-1 + independent-builder-2, both ML-DSA-65, both under keyset-pinned keys</td></tr>
+<tr><td>Published x86_64 binary matches manifest</td><td class="pass">PASS — 78,323,408 bytes, SHA-256 <code class="mono">318a18b32195913e3b8ef477b4a30aa1043fe31ae6ad75bcf41224fb7c418e89</code>, ELF x86-64, SHA256SUMS matches</td></tr>
+<tr><td>Negative cases N1–N6 (one signature, tampered hash, replaced key, duplicate signature, expired manifest, wrong context)</td><td class="pass">PASS — all rejected as expected</td></tr>
+<tr><td>ML-DSA-65 verify cost (200 runs)</td><td class="pass">Mean 14,185.6 µs/verify; 2-of-3 quorum ~28.37 ms; keygen ~12,333 µs, sign ~83,317 µs (20 runs each)</td></tr>
+<tr><td>Rollback gate simulation S1–S4</td><td class="pass">Behaves as documented (lower sequence refused, equal+other id refused, equal+same id up-to-date, higher accepted) — SIMULATION of documented logic</td></tr>
+<tr><td><code>min_compatible_protocol_version</code> enforcement</td><td class="gap">UNTESTABLE — field carried, no comparison found in the upgrade path (F-4)</td></tr>
+<tr><td>Ed25519 in the release path / firmware signing</td><td class="gap">NONE FOUND — 0 Ed25519 hits in the three release-signing files; the only "firmware" in the tree is a benchmark machine's disk firmware version (F-1)</td></tr>
+</table>
+<p>Full unedited outputs: <code>outputs/results.json</code>,
+<code>outputs/results.txt</code>, <code>outputs/run.log</code>,
+<code>outputs/pin-checks.txt</code>, digests in
+<code>outputs/digests.sha256</code>.</p>
+
+<h2>Reproduction command</h2>
+<pre>git clone https://github.com/araupooo/pftl-release-signing-evidence-pack.git
+cd pftl-release-signing-evidence-pack
+python3 -m venv .venv &amp;&amp; .venv/bin/pip install dilithium-py
+.venv/bin/python harness/run_pack.py outputs</pre>
+<p>Fetches the published v0.5.0-devnet2 assets from GitHub, verifies both
+ML-DSA-65 signatures, checks the x86_64 binary, runs negative cases N1–N6,
+measures verify timing, and simulates the documented rollback gate. No
+postfiatl1v2 clone is needed at run time.</p>
+
+<h2>Fresh-clone / CI run</h2>
+<p>CI workflow <code>.github/workflows/verify.yml</code> runs the harness on a
+clean runner: <span id="ci-run">CI run URL — first run pending at pack publication; this page will be updated with the run link once it completes.</span></p>
+
+<h2>Prior work</h2>
+<p><a href="https://github.com/araupooo/pftl-hybrid-release-signing-evidence-pack">Hybrid release-signing pack</a>
+(HEAD <code>2a141f4e</code>) — OpenSSL 3.5.9 benchmarks, a runnable hybrid
+Ed25519 + ML-DSA-65 manifest demo, a downgrade simulation, a
+key-compromise drill and playbook, and a claim-to-evidence index, against
+<code>postfiatd</code> and a <em>proposed</em> hybrid design. Integrated as
+prior work: scheme-comparison context, the compromise playbook as the
+model for the written procedure this pack calls for, and the index shape.
+New here: assessment of the <em>actual</em> postfiatl1v2 release-signing
+implementation at the pinned commit, plus live verification of a published
+release. Earlier PQC assessment (14 Nov 2026):
+<a href="https://github.com/araupooo/postfiat-release-signing-pqc-assessment">postfiat-release-signing-pqc-assessment</a>
+(HEAD <code>aef7ab05</code>).</p>
+
+<h2>Release-signing evidence-linking work</h2>
+<div class="note">The prior hybrid pack above exists publicly and is
+linked as prior work — it is the work to be linked, not the linking work.
+<strong>The linking work itself has no published artifact found by this
+pack's checks (checked 2026-12-07), so there is nothing of it to
+integrate.</strong> This pack builds its claim-to-evidence index from
+primary sources directly (<code>index.md</code>, M-1–M-25) and is
+structured so that index can be merged in if/when it lands. No link is
+invented here. See <code>memo.md</code> F-8 and <code>index.md</code> M-19,
+M-25.</div>
+
+<h2>Untestable gaps</h2>
+<p>Real key-compromise response (needs real keys); <code>min_compatible_
+protocol_version</code> enforcement; firmware signing (no firmware path
+exists); release-key storage at rest; evidence-linking integration. Each is labelled
+UNTESTABLE in the pack, not asserted.</p>
+</body>
+</html>
