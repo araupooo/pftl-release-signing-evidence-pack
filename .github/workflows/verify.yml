@@ -1,0 +1,39 @@
+name: verify-pack
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  harness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install dilithium-py
+      - name: Run the pack harness (fresh environment)
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p outputs-ci
+          python harness/run_pack.py outputs-ci 2>&1 | tee outputs-ci/run.log
+      - name: Record the run log digest
+        if: always()
+        shell: bash
+        run: |
+          if [ -f outputs-ci/digests.sha256 ]; then
+            sed -i '/^# run.log/d' outputs-ci/digests.sha256
+            (cd outputs-ci && sha256sum run.log >> digests.sha256)
+          fi
+      - name: Upload unedited outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harness-outputs
+          path: outputs-ci/
+          if-no-files-found: error
