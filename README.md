@@ -120,7 +120,7 @@ python3 -m venv .venv && .venv/bin/pip install dilithium-py
 ```
 
 Or run the CI workflow (`.github/workflows/verify.yml`), which does the
-same on a clean runner — CI run URL: _to be filled after the first run_.
+same on a clean runner — CI run: [verify-pack run #3 (success)](https://github.com/araupooo/pftl-release-signing-evidence-pack/actions/runs/47718018806).
 
 ## Evidence-linking work note
 
